@@ -1,0 +1,621 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header del Perfil -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                <!-- Avatar -->
+                <div class="relative">
+                    <div class="w-24 h-24 rounded-2xl overflow-hidden shadow-glow-rosa">
+                        {% if user.avatar %}
+                            <img src="/{{ user.avatar }}" alt="Avatar" class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full gradient-rosa flex items-center justify-center text-white text-2xl font-bold">
+                                {{ user.name[0] | upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <button onclick="openAvatarUpload()" class="absolute -bottom-2 -right-2 w-8 h-8 bg-white rounded-full shadow-soft flex items-center justify-center text-rosa-600 hover:text-rosa-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Info del Usuario -->
+                <div class="flex-1">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-1">{{ user.name }}</h1>
+                    <p class="text-gray-600 mb-2">
+                        {% if user.ig_username %}
+                            <span class="inline-flex items-center space-x-1">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                </svg>
+                                <span>@{{ user.ig_username }}</span>
+                            </span>
+                        {% else %}
+                            <span class="text-coral-600">Instagram no conectado</span>
+                        {% endif %}
+                    </p>
+                    {% if user.bio %}
+                        <p class="text-gray-700">{{ user.bio }}</p>
+                    {% endif %}
+                    {% if user.location %}
+                        <p class="text-sm text-gray-500 mt-1">📍 {{ user.location }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="flex flex-col space-y-2">
+                <button onclick="openEditProfile()" class="px-4 py-2 gradient-rosa text-white rounded-xl font-medium shadow-soft hover:shadow-glow-rosa transition-all duration-200">
+                    Editar Perfil
+                </button>
+                <button onclick="exportData()" class="px-4 py-2 border border-white/30 text-gray-700 rounded-xl font-medium bg-white/30 hover:bg-white/40 transition-all duration-200">
+                    Exportar Datos
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas del Usuario -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-xl p-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-xl gradient-menta flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10m0 0V6a2 2 0 00-2-2H9a2 2 0 00-2 2v2m10 0v10a2 2 0 01-2 2H9a2 2 0 01-2-2V8"/>
+                </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-800">{{ post_stats.total_posts | default(0) }}</p>
+            <p class="text-sm text-gray-600">Posts</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-xl gradient-rosa flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-800">{{ comment_stats.successful_comments | default(0) }}</p>
+            <p class="text-sm text-gray-600">Comentarios</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-xl gradient-lavanda flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-800">{{ user.followers_count | default(0) | number_format }}</p>
+            <p class="text-sm text-gray-600">Seguidores</p>
+        </div>
+
+        <div class="glass-card rounded-xl p-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-xl gradient-durazno flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                </svg>
+            </div>
+            <p class="text-2xl font-bold text-gray-800">${{ campaign_stats.total_earnings | default(0) | number_format(2) }}</p>
+            <p class="text-sm text-gray-600">Ganancias</p>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft">
+        <div class="border-b border-white/20 mb-6">
+            <nav class="flex space-x-8">
+                <button onclick="showTab('posts')" class="tab-button active py-2 px-1 border-b-2 font-medium text-sm" data-tab="posts">
+                    Posts Recientes
+                </button>
+                <button onclick="showTab('activity')" class="tab-button py-2 px-1 border-b-2 font-medium text-sm" data-tab="activity">
+                    Actividad
+                </button>
+                <button onclick="showTab('campaigns')" class="tab-button py-2 px-1 border-b-2 font-medium text-sm" data-tab="campaigns">
+                    Campañas
+                </button>
+                <button onclick="showTab('settings')" class="tab-button py-2 px-1 border-b-2 font-medium text-sm" data-tab="settings">
+                    Configuración
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content: Posts -->
+        <div id="tab-posts" class="tab-content">
+            {% if recent_posts %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for post in recent_posts %}
+                        <div class="glass-card rounded-xl p-4 hover:shadow-glow-rosa transition-all duration-200">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-medium px-2 py-1 bg-rosa-100 text-rosa-700 rounded-full">
+                                    {{ post.posted_at | date('M d') }}
+                                </span>
+                                <a href="{{ post.permalink }}" target="_blank" class="text-xs text-gray-500 hover:text-rosa-600">
+                                    Ver en IG →
+                                </a>
+                            </div>
+                            {% if post.caption %}
+                                <p class="text-sm text-gray-700 mb-3 line-clamp-3">{{ post.caption }}</p>
+                            {% endif %}
+                            <div class="flex items-center justify-between text-xs text-gray-500">
+                                <span>❤️ {{ post.likes_count | number_format }}</span>
+                                <span>💬 {{ post.comments_count }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4V2a1 1 0 011-1h8a1 1 0 011 1v2M7 4h10M7 4l-1 15a2 2 0 002 2h8a2 2 0 002-2L17 4"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-2">No hay posts aún</h3>
+                    <p class="text-gray-500 mb-4">Conecta tu Instagram y refresca tus posts para verlos aquí</p>
+                    <a href="/ig/status" class="inline-flex items-center px-4 py-2 gradient-rosa text-white rounded-xl font-medium">
+                        Gestionar Instagram
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab Content: Activity -->
+        <div id="tab-activity" class="tab-content hidden">
+            {% if recent_activity %}
+                <div class="space-y-3">
+                    {% for activity in recent_activity %}
+                        <div class="flex items-center space-x-3 p-3 bg-white/30 rounded-xl">
+                            <div class="w-8 h-8 rounded-full 
+                                {% if activity.status == 'success' %}bg-menta-100 text-menta-600
+                                {% elseif activity.status == 'failed' %}bg-coral-100 text-coral-600
+                                {% else %}bg-lavanda-100 text-lavanda-600{% endif %} 
+                                flex items-center justify-center text-sm">
+                                {% if activity.status == 'success' %}✓
+                                {% elseif activity.status == 'failed' %}✗
+                                {% else %}⏳{% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-800">
+                                    {% if activity.action == 'connect_ig' %}Conexión de Instagram
+                                    {% elseif activity.action == 'post_fetch' %}Actualización de posts
+                                    {% elseif activity.action == 'comment_sent' %}Comentario enviado
+                                    {% elseif activity.action == 'campaign_apply' %}Aplicación a campaña
+                                    {% else %}{{ activity.action | title }}{% endif %}
+                                </p>
+                                <p class="text-xs text-gray-500">{{ activity.created_at | date('M d, Y g:i A') }}</p>
+                                {% if activity.error_message %}
+                                    <p class="text-xs text-coral-600 mt-1">{{ activity.error_message }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <p class="text-gray-500">No hay actividad reciente</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab Content: Campaigns -->
+        <div id="tab-campaigns" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-gray-800">{{ campaign_stats.total_applications | default(0) }}</p>
+                    <p class="text-sm text-gray-600">Aplicaciones</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-menta-600">{{ campaign_stats.accepted_applications | default(0) }}</p>
+                    <p class="text-sm text-gray-600">Aceptadas</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-2xl font-bold text-durazno-600">${{ campaign_stats.total_earnings | default(0) | number_format(2) }}</p>
+                    <p class="text-sm text-gray-600">Ganancias Total</p>
+                </div>
+            </div>
+            <div class="text-center">
+                <a href="/campaigns" class="inline-flex items-center px-6 py-3 gradient-lavanda text-white rounded-xl font-medium shadow-soft hover:shadow-glow-lavanda transition-all duration-200">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Explorar Campañas
+                </a>
+            </div>
+        </div>
+
+        <!-- Tab Content: Settings -->
+        <div id="tab-settings" class="tab-content hidden">
+            <div class="space-y-6">
+                <!-- Cambiar Contraseña -->
+                <div class="glass-card rounded-xl p-4">
+                    <h3 class="font-semibold text-gray-800 mb-4">Cambiar Contraseña</h3>
+                    <button onclick="openChangePassword()" class="px-4 py-2 gradient-coral text-white rounded-xl font-medium">
+                        Cambiar Contraseña
+                    </button>
+                </div>
+
+                <!-- Privacidad y Datos -->
+                <div class="glass-card rounded-xl p-4">
+                    <h3 class="font-semibold text-gray-800 mb-4">Privacidad y Datos</h3>
+                    <div class="space-y-3">
+                        <button onclick="exportData()" class="w-full text-left px-4 py-2 bg-white/30 rounded-xl hover:bg-white/40 transition-colors">
+                            📥 Exportar mis datos
+                        </button>
+                        <button onclick="openDeleteAccount()" class="w-full text-left px-4 py-2 bg-coral-50 text-coral-700 rounded-xl hover:bg-coral-100 transition-colors">
+                            🗑️ Eliminar cuenta
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+{% include 'profile/modals.twig' %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Tab functionality
+function showTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+    });
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active', 'border-rosa-500', 'text-rosa-600');
+        btn.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Show selected tab
+    document.getElementById('tab-' + tabName).classList.remove('hidden');
+    
+    // Add active class to selected button
+    const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+    activeBtn.classList.add('active', 'border-rosa-500', 'text-rosa-600');
+    activeBtn.classList.remove('border-transparent', 'text-gray-500');
+}
+
+// Initialize tabs
+document.addEventListener('DOMContentLoaded', function() {
+    showTab('posts');
+});
+
+// Modal functions
+function openEditProfile() {
+    document.getElementById('edit-profile-modal').classList.remove('hidden');
+}
+
+function closeEditProfile() {
+    document.getElementById('edit-profile-modal').classList.add('hidden');
+}
+
+function openAvatarUpload() {
+    document.getElementById('avatar-upload-modal').classList.remove('hidden');
+}
+
+function closeAvatarUpload() {
+    document.getElementById('avatar-upload-modal').classList.add('hidden');
+}
+
+function openChangePassword() {
+    document.getElementById('change-password-modal').classList.remove('hidden');
+}
+
+function closeChangePassword() {
+    document.getElementById('change-password-modal').classList.add('hidden');
+}
+
+function openDeleteAccount() {
+    document.getElementById('delete-account-modal').classList.remove('hidden');
+}
+
+function closeDeleteAccount() {
+    document.getElementById('delete-account-modal').classList.add('hidden');
+}
+
+// Export data
+async function exportData() {
+    try {
+        showLoading();
+        const response = await fetch('/profile/export');
+        
+        if (response.ok) {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `influenxy_data_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showNotification('Datos exportados exitosamente', 'success');
+        } else {
+            throw new Error('Error al exportar datos');
+        }
+    } catch (error) {
+        showNotification('Error al exportar datos: ' + error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Profile update form submission
+async function handleUpdateProfile(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/profile/update', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            closeEditProfile();
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        showNotification(error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Avatar upload
+async function handleAvatarUpload(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    
+    try {
+        showLoading();
+        
+        const response = await fetch('/profile/avatar', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            showNotification(data.message, 'success');
+            closeAvatarUpload();
+            setTimeout(() => window.location.reload(), 1500);
+        } else {
+            throw new Error(data.message);
+        }
+        
+    } catch (error) {
+        showNotification(error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Change password
+async function handleChangePassword(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/profile/password', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            closeChangePassword();
+            form.reset();
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        showNotification(error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Delete account
+async function handleDeleteAccount(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    if (!confirm('¿Estás segura de que quieres eliminar tu cuenta? Esta acción no se puede deshacer.')) {
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/profile/delete', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            setTimeout(() => {
+                window.location.href = response.redirect || '/login';
+            }, 2000);
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        showNotification(error.message, 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Modal functions for profile editing
+function openEditProfile() {
+    // Find or create the edit modal
+    let modal = document.getElementById('editProfileModal');
+    if (!modal) {
+        // Create modal dynamically
+        modal = document.createElement('div');
+        modal.id = 'editProfileModal';
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+        modal.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <h3 class="text-lg font-semibold mb-4">Edit Profile</h3>
+                <form method="POST" action="/profile/update">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                            <input type="text" name="name" value="{{ user.name }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                            <input type="email" name="email" value="{{ user.email }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+                            <textarea name="bio" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">{{ user.bio }}</textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Website</label>
+                            <input type="url" name="website" value="{{ user.website }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Location</label>
+                            <input type="text" name="location" value="{{ user.location }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeEditProfile()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-rosa-600 text-white rounded-lg hover:bg-rosa-700">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+}
+
+function closeEditProfile() {
+    const modal = document.getElementById('editProfileModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function openChangePassword() {
+    // Find or create the password modal
+    let modal = document.getElementById('changePasswordModal');
+    if (!modal) {
+        // Create modal dynamically
+        modal = document.createElement('div');
+        modal.id = 'changePasswordModal';
+        modal.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4';
+        modal.innerHTML = `
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <h3 class="text-lg font-semibold mb-4">Change Password</h3>
+                <form id="changePasswordForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                            <input type="password" name="current_password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                            <input type="password" name="new_password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                            <input type="password" name="confirm_password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-rosa-500 focus:border-rosa-500">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 mt-6">
+                        <button type="button" onclick="closeChangePassword()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-rosa-600 text-white rounded-lg hover:bg-rosa-700">Change Password</button>
+                    </div>
+                </form>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        // Add form submit handler
+        document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/profile/password', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    closeChangePassword();
+                    this.reset();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert('Error changing password');
+            }
+        });
+    }
+    modal.style.display = 'flex';
+}
+
+function closeChangePassword() {
+    const modal = document.getElementById('changePasswordModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

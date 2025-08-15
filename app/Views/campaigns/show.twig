@@ -1,0 +1,360 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Back Button -->
+    <div class="flex items-center space-x-3">
+        <a href="/campaigns" class="inline-flex items-center px-4 py-2 bg-white/40 border border-white/30 text-gray-700 rounded-xl font-medium hover:bg-white/50 transition-all duration-200">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Volver a Campañas
+        </a>
+    </div>
+
+    <!-- Header de la Campaña -->
+    <div class="glass-card rounded-2xl p-8 shadow-soft">
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between space-y-6 lg:space-y-0">
+            <div class="flex-1">
+                <div class="flex items-start space-x-4 mb-4">
+                    {% if campaign.company.logo %}
+                        <img src="/{{ campaign.company.logo }}" alt="Logo" class="w-16 h-16 rounded-2xl object-cover shadow-soft">
+                    {% else %}
+                        <div class="w-16 h-16 rounded-2xl gradient-durazno flex items-center justify-center shadow-soft">
+                            <span class="text-white font-bold text-xl">{{ campaign.company.company_name[0] | upper }}</span>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ campaign.title }}</h1>
+                        <div class="flex items-center space-x-4 text-sm text-gray-600">
+                            <span class="font-medium">{{ campaign.company.company_name }}</span>
+                            {% if campaign.company.website %}
+                                <a href="{{ campaign.company.website }}" target="_blank" class="text-rosa-600 hover:text-rosa-700 underline">
+                                    Sitio Web
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado de la Campaña -->
+                <div class="flex items-center space-x-3 mb-4">
+                    {% if campaign.status == 'open' %}
+                        <span class="px-3 py-1 bg-menta-100 text-menta-700 rounded-full text-sm font-medium">
+                            🟢 Abierta
+                        </span>
+                    {% elseif campaign.status == 'closed' %}
+                        <span class="px-3 py-1 bg-coral-100 text-coral-700 rounded-full text-sm font-medium">
+                            🔴 Cerrada
+                        </span>
+                    {% elseif campaign.status == 'completed' %}
+                        <span class="px-3 py-1 bg-lavanda-100 text-lavanda-700 rounded-full text-sm font-medium">
+                            ✅ Completada
+                        </span>
+                    {% endif %}
+
+                    {% if campaign.deadline %}
+                        <span class="px-3 py-1 bg-durazno-100 text-durazno-700 rounded-full text-sm font-medium">
+                            📅 Hasta {{ campaign.deadline | date('d/m/Y') }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Información Clave -->
+            <div class="lg:w-80">
+                <div class="glass-card rounded-xl p-6 space-y-4">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-gray-800">${{ campaign.budget | number_format }}</div>
+                        <div class="text-sm text-gray-600">Presupuesto Total</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <div class="text-xl font-bold text-menta-600">{{ campaign.fee_percent }}%</div>
+                            <div class="text-xs text-gray-600">Comisión</div>
+                        </div>
+                        <div>
+                            <div class="text-xl font-bold text-lavanda-600">{{ campaign.stats.applications_count | default(0) }}</div>
+                            <div class="text-xs text-gray-600">Aplicaciones</div>
+                        </div>
+                    </div>
+
+                    <!-- Estado de Aplicación del Usuario -->
+                    {% if campaign.user_application %}
+                        {% set app = campaign.user_application %}
+                        <div class="border-t pt-4">
+                            <div class="text-center mb-3">
+                                <div class="text-sm font-medium text-gray-700">Tu Aplicación</div>
+                            </div>
+                            
+                            {% if app.status == 'pending' %}
+                                <div class="bg-durazno-50 border border-durazno-200 rounded-xl p-3 text-center">
+                                    <div class="text-durazno-700 font-medium">⏳ Pendiente de Revisión</div>
+                                    <div class="text-xs text-durazno-600 mt-1">Fee Acordado: ${{ app.agreed_fee | number_format(2) }}</div>
+                                </div>
+                            {% elseif app.status == 'accepted' %}
+                                <div class="bg-menta-50 border border-menta-200 rounded-xl p-3 text-center">
+                                    <div class="text-menta-700 font-medium">✅ Aceptada</div>
+                                    <div class="text-xs text-menta-600 mt-1">Fee Acordado: ${{ app.agreed_fee | number_format(2) }}</div>
+                                    {% if app.payment_status == 'paid' %}
+                                        <div class="text-xs text-menta-600 mt-1">💰 Pagado</div>
+                                    {% endif %}
+                                </div>
+                            {% elseif app.status == 'rejected' %}
+                                <div class="bg-coral-50 border border-coral-200 rounded-xl p-3 text-center">
+                                    <div class="text-coral-700 font-medium">❌ Rechazada</div>
+                                    {% if app.rejection_reason %}
+                                        <div class="text-xs text-coral-600 mt-1">{{ app.rejection_reason }}</div>
+                                    {% endif %}
+                                </div>
+                            {% elseif app.status == 'completed' %}
+                                <div class="bg-lavanda-50 border border-lavanda-200 rounded-xl p-3 text-center">
+                                    <div class="text-lavanda-700 font-medium">🎉 Completada</div>
+                                    <div class="text-xs text-lavanda-600 mt-1">Fee: ${{ app.agreed_fee | number_format(2) }}</div>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% elseif campaign.can_apply %}
+                        <a href="/campaigns/{{ campaign.id }}/apply" class="w-full block text-center px-6 py-3 gradient-rosa text-white rounded-xl font-medium shadow-soft hover:shadow-glow-rosa transition-all duration-200">
+                            💼 Aplicar a esta Campaña
+                        </a>
+                    {% else %}
+                        {% if not user.ig_connected %}
+                            <a href="/ig/connect" class="w-full block text-center px-6 py-3 gradient-coral text-white rounded-xl font-medium shadow-soft hover:shadow-glow transition-all duration-200">
+                                📸 Conectar Instagram
+                            </a>
+                        {% else %}
+                            <div class="w-full text-center px-6 py-3 bg-gray-200 text-gray-500 rounded-xl font-medium">
+                                No Disponible
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Descripción y Detalles -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Descripción Principal -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="glass-card rounded-2xl p-6 shadow-soft">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">📝 Descripción de la Campaña</h2>
+                <div class="prose prose-gray max-w-none">
+                    <p class="text-gray-700 leading-relaxed">{{ campaign.description | nl2br }}</p>
+                </div>
+            </div>
+
+            {% if campaign.deliverables %}
+                <div class="glass-card rounded-2xl p-6 shadow-soft">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">🎯 Entregables</h2>
+                    <div class="prose prose-gray max-w-none">
+                        <p class="text-gray-700 leading-relaxed">{{ campaign.deliverables | nl2br }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Requisitos -->
+        <div class="space-y-6">
+            <div class="glass-card rounded-2xl p-6 shadow-soft">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">📋 Requisitos</h2>
+                
+                <div class="space-y-4">
+                    {% if campaign.requirements.min_followers %}
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Min. Seguidores:</span>
+                            <span class="text-sm font-bold text-gray-800">{{ campaign.requirements.min_followers | number_format }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if campaign.requirements.max_followers %}
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Max. Seguidores:</span>
+                            <span class="text-sm font-bold text-gray-800">{{ campaign.requirements.max_followers | number_format }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if campaign.requirements.age_min or campaign.requirements.age_max %}
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Edad:</span>
+                            <span class="text-sm font-bold text-gray-800">
+                                {{ campaign.requirements.age_min | default(18) }} - {{ campaign.requirements.age_max | default(65) }} años
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    {% if campaign.requirements.engagement_rate_min %}
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-600">Min. Engagement:</span>
+                            <span class="text-sm font-bold text-gray-800">{{ campaign.requirements.engagement_rate_min }}%</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Nichos -->
+                {% if campaign.requirements.niches %}
+                    <div class="mt-4">
+                        <div class="text-sm text-gray-600 mb-2">Nichos:</div>
+                        <div class="flex flex-wrap gap-2">
+                            {% for niche in campaign.requirements.niches %}
+                                <span class="px-2 py-1 bg-lavanda-100 text-lavanda-700 rounded-lg text-xs font-medium">
+                                    {{ niche | title }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Países -->
+                {% if campaign.requirements.countries %}
+                    <div class="mt-4">
+                        <div class="text-sm text-gray-600 mb-2">Países:</div>
+                        <div class="flex flex-wrap gap-2">
+                            {% for country in campaign.requirements.countries %}
+                                <span class="px-2 py-1 bg-menta-100 text-menta-700 rounded-lg text-xs font-medium">
+                                    {{ country }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Información de la Empresa -->
+            <div class="glass-card rounded-2xl p-6 shadow-soft">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">🏢 Sobre la Empresa</h2>
+                
+                <div class="space-y-3">
+                    <div>
+                        <div class="text-sm text-gray-600">Empresa:</div>
+                        <div class="font-medium text-gray-800">{{ campaign.company.company_name }}</div>
+                    </div>
+
+                    {% if campaign.company.industry %}
+                        <div>
+                            <div class="text-sm text-gray-600">Industria:</div>
+                            <div class="font-medium text-gray-800">{{ campaign.company.industry | title }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% if campaign.company.description %}
+                        <div>
+                            <div class="text-sm text-gray-600">Descripción:</div>
+                            <div class="text-sm text-gray-700 leading-relaxed">{{ campaign.company.description }}</div>
+                        </div>
+                    {% endif %}
+
+                    {% if campaign.company.website %}
+                        <div>
+                            <a href="{{ campaign.company.website }}" target="_blank" class="inline-flex items-center text-sm text-rosa-600 hover:text-rosa-700 underline">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                                Visitar Sitio Web
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Estadísticas -->
+            {% if campaign.stats %}
+                <div class="glass-card rounded-2xl p-6 shadow-soft">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">📊 Estadísticas</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-center">
+                        <div>
+                            <div class="text-lg font-bold text-durazno-600">{{ campaign.stats.applications_count | default(0) }}</div>
+                            <div class="text-xs text-gray-600">Aplicaciones</div>
+                        </div>
+                        <div>
+                            <div class="text-lg font-bold text-menta-600">{{ campaign.stats.accepted_count | default(0) }}</div>
+                            <div class="text-xs text-gray-600">Aceptadas</div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Botón de Acción Móvil Fijo -->
+    {% if campaign.can_apply %}
+        <div class="lg:hidden fixed bottom-20 left-4 right-4 z-40">
+            <a href="/campaigns/{{ campaign.id }}/apply" class="w-full block text-center px-6 py-4 gradient-rosa text-white rounded-2xl font-bold shadow-glow-rosa text-lg">
+                💼 Aplicar a esta Campaña
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Animaciones al hacer scroll
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.glass-card');
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.classList.add('animate-fade-in-up');
+                }, index * 100);
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    cards.forEach(card => observer.observe(card));
+
+    // Vibración al tocar botones en móvil
+    const buttons = document.querySelectorAll('a[href*="apply"], button');
+    buttons.forEach(button => {
+        button.addEventListener('touchstart', function() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        });
+    });
+});
+
+// Compartir campaña
+function shareCampaign() {
+    if (navigator.share) {
+        navigator.share({
+            title: '{{ campaign.title }}',
+            text: 'Mira esta campaña increíble en Influenxy',
+            url: window.location.href
+        });
+    } else {
+        // Fallback: copiar al portapapeles
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            showNotification('Enlace copiado al portapapeles', 'success');
+        });
+    }
+}
+</script>
+
+<style>
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.6s ease-out forwards;
+}
+
+.prose p {
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

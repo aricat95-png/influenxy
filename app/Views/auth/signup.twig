@@ -1,0 +1,501 @@
+{% extends 'layout/base.twig' %}
+
+{% block guest_content %}
+<!-- Modern Two-Panel Layout for Signup -->
+<div class="min-h-screen flex">
+    <!-- Left Panel - Image/Branding -->
+    <div class="hidden lg:flex lg:flex-1 relative overflow-hidden min-h-screen">
+        <!-- Gradient Background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100"></div>
+        
+        <!-- Decorative Elements -->
+        <div class="absolute top-16 left-16 w-40 h-40 bg-indigo-200/30 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-20 right-20 w-32 h-32 bg-pink-200/30 rounded-full blur-2xl"></div>
+        <div class="absolute top-1/2 left-1/3 transform -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-purple-200/20 rounded-full blur-3xl"></div>
+        
+        <!-- Content Container - Perfectly Centered -->
+        <div class="relative z-10 w-full h-screen flex flex-col justify-center items-center p-12 text-center">
+            <div class="max-w-md">
+                <!-- Your Custom Image -->
+                <div class="mb-8">
+                    <div class="w-48 h-48 mx-auto mb-6 flex items-center justify-center">
+                        <img src="/assets/11613521.png" alt="Influenxy" class="w-full h-full object-contain drop-shadow-2xl">
+                    </div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">Create Your Account</h1>
+                    <p class="text-gray-600 text-lg">Join us and start your journey today</p>
+                </div>
+                
+                <!-- Feature Highlights -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3 text-gray-700">
+                        <div class="w-8 h-8 bg-indigo-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <span class="font-medium">Free to join, easy to start</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-gray-700">
+                        <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <span class="font-medium">Secure and private</span>
+                    </div>
+                    <div class="flex items-center space-x-3 text-gray-700">
+                        <div class="w-8 h-8 bg-pink-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-pink-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"/>
+                            </svg>
+                        </div>
+                        <span class="font-medium">Join thousands of creators</span>
+                    </div>
+                </div>
+                
+                <!-- CTA -->
+                <div class="mt-8 text-center">
+                    <p class="text-sm text-gray-500 max-w-xs">Ready to grow your influence and earn from your passion?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel - Signup Form -->
+    <div class="flex-1 flex flex-col justify-center py-12 px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-white min-h-screen overflow-y-auto">
+        <div class="mx-auto w-full max-w-md lg:w-96">
+            <!-- Mobile Logo (visible on small screens) -->
+            <div class="lg:hidden text-center mb-8">
+                <!-- Main Logo -->
+                <div class="mb-4">
+                    <img src="/assets/logo.png" alt="Influenxy" class="h-12 w-auto mx-auto mb-4">
+                </div>
+                <!-- Decorative Image -->
+                <div class="w-32 h-32 mx-auto mb-4 flex items-center justify-center">
+                    <img src="/assets/11613521.png" alt="Influenxy" class="w-full h-full object-contain drop-shadow-lg">
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Create Your Account</h2>
+                <p class="mt-2 text-sm text-gray-600">Join us and start your journey</p>
+            </div>
+
+            <!-- Desktop Header -->
+            <div class="hidden lg:block">
+                <!-- Logo -->
+                <div class="text-center mb-6">
+                    <img src="/assets/logo.png" alt="Influenxy" class="h-16 w-auto mx-auto mb-4">
+                </div>
+                <h2 class="text-3xl font-bold text-gray-900">Create Your Account</h2>
+                <p class="mt-2 text-sm text-gray-600">Join us and start your journey today.</p>
+        </div>
+
+            <!-- Modern Signup Form -->
+            <div class="mt-8">
+            <form id="signup-form" method="POST" action="/signup" class="space-y-6">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                
+                <!-- Personal Information -->
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                            Full Name *
+                        </label>
+                        <input 
+                            id="name" 
+                            name="name" 
+                            type="text" 
+                            autocomplete="name" 
+                            required 
+                            class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-300 transition-all duration-200 hover:border-gray-300"
+                            placeholder="Enter your full name"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                            Email Address *
+                        </label>
+                        <input 
+                            id="email" 
+                            name="email" 
+                            type="email" 
+                            autocomplete="email" 
+                            required 
+                            class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-300 transition-all duration-200 hover:border-gray-300"
+                            placeholder="Enter your email address"
+                        >
+                </div>
+
+                                        <!-- Phone Number with Country Code -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">
+                            Phone Number *
+                        </label>
+                        <input 
+                            id="phone" 
+                            name="phone" 
+                            type="tel" 
+                            autocomplete="tel" 
+                            required 
+                            class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-pink-300 transition-all duration-200 hover:border-gray-300"
+                            placeholder="Enter your phone number"
+                        >
+                        <p class="mt-1 text-xs text-gray-500">Your phone number with country code</p>
+                    </div>
+
+
+
+                    <!-- Gender Selection -->
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">
+                            Gender *
+                        </label>
+                        <select 
+                            id="gender" 
+                            name="gender" 
+                            required 
+                            class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-300 transition-all duration-200 hover:border-gray-300"
+                        >
+                            <option value="">Select gender</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="other">Other</option>
+                            <option value="prefer_not_to_say">Prefer not to say</option>
+                        </select>
+                    </div>
+
+                    <!-- Password Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                            Password *
+                        </label>
+                        <div class="relative">
+                            <input 
+                                id="password" 
+                                name="password" 
+                                type="password" 
+                                autocomplete="new-password" 
+                                required 
+                                    class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-300 transition-all duration-200 pr-12 hover:border-gray-300"
+                                placeholder="Create a password"
+                                onkeyup="checkPasswordStrength(this.value)"
+                            >
+                                <button type="button" onclick="togglePassword('password')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                <svg id="password-eye" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="password-strength" class="mt-2 hidden">
+                            <div class="flex space-x-1">
+                                    <div class="h-1 bg-gray-200 rounded flex-1"></div>
+                                    <div class="h-1 bg-gray-200 rounded flex-1"></div>
+                                    <div class="h-1 bg-gray-200 rounded flex-1"></div>
+                                    <div class="h-1 bg-gray-200 rounded flex-1"></div>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">Password strength: <span id="strength-text">Weak</span></p>
+                        </div>
+                    </div>
+
+                    <div>
+                            <label for="password_confirm" class="block text-sm font-medium text-gray-700 mb-2">
+                                Retype Password *
+                        </label>
+                        <div class="relative">
+                            <input 
+                                id="password_confirm" 
+                                name="password_confirm" 
+                                type="password" 
+                                autocomplete="new-password" 
+                                required 
+                                                                        class="w-full px-4 py-3 bg-gray-50/80 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-300 transition-all duration-200 pr-12 hover:border-gray-300"
+                                    placeholder="Confirm your password"
+                                    onkeyup="checkPasswordMatch()"
+                            >
+                                <button type="button" onclick="togglePassword('password_confirm')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                                <svg id="password_confirm-eye" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="password-match" class="mt-1 text-xs hidden">
+                                <span class="text-green-600">✓ Passwords match</span>
+                        </div>
+                        <div id="password-nomatch" class="mt-1 text-xs hidden">
+                                <span class="text-red-600">✗ Passwords don't match</span>
+                            </div>
+                    </div>
+                </div>
+
+                <!-- Terms and Conditions -->
+                <div class="flex items-start">
+                    <div class="flex items-center h-5">
+                        <input 
+                            id="terms" 
+                            name="terms" 
+                            type="checkbox" 
+                            required
+                                class="h-4 w-4 text-indigo-500 bg-gray-50 border-gray-300 rounded focus:ring-indigo-400 focus:ring-offset-0"
+                        >
+                    </div>
+                    <div class="ml-3 text-sm">
+                            <label for="terms" class="text-gray-600">
+                                I'm okay with the 
+                                <a href="/terms" class="text-indigo-600 hover:text-indigo-500 underline">Terms & Privacy Policy</a>
+                            </label>
+                        </div>
+                        <div class="ml-auto">
+                            <input 
+                                id="updates" 
+                                name="updates" 
+                                type="checkbox" 
+                                class="h-4 w-4 text-pink-500 bg-gray-50 border-gray-300 rounded focus:ring-pink-400 focus:ring-offset-0"
+                            >
+                            <label for="updates" class="ml-2 text-sm text-gray-600">
+                                Keep me in the loop with cool deals and updates.
+                        </label>
+                    </div>
+                </div>
+
+                    <!-- Modern Register Button -->
+                <div>
+                    <button 
+                        type="submit" 
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:from-indigo-600 hover:via-purple-600 hover:to-pink-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-400 transition-all duration-200 font-medium text-sm transform hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-xl"
+                        >
+                            Register
+                    </button>
+                </div>
+            </form>
+
+                <!-- Divider -->
+                <div class="mt-8">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-white text-gray-500">Already have an account?</span>
+                        </div>
+                </div>
+
+                    <!-- Sign In Button -->
+                <div class="mt-6">
+                    <a 
+                        href="/login" 
+                            class="w-full flex justify-center py-3 px-4 border border-gray-300 rounded-xl text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-400 transition-all duration-200 font-medium text-sm hover:border-gray-400"
+                    >
+                        Sign in instead
+                    </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(inputId + '-eye');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        eye.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+        `;
+    } else {
+        input.type = 'password';
+        eye.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        `;
+    }
+}
+
+function checkPasswordStrength(password) {
+    const strengthDiv = document.getElementById('password-strength');
+    const strengthText = document.getElementById('strength-text');
+    const bars = strengthDiv.querySelectorAll('.h-1');
+    
+    if (password.length === 0) {
+        strengthDiv.classList.add('hidden');
+        return;
+    }
+    
+    strengthDiv.classList.remove('hidden');
+    
+    let strength = 0;
+    const checks = [
+        password.length >= 8,
+        /[A-Z]/.test(password),
+        /[a-z]/.test(password),
+        /[0-9]/.test(password),
+        /[^A-Za-z0-9]/.test(password)
+    ];
+    
+    strength = checks.filter(Boolean).length;
+    
+    // Reset bars
+    bars.forEach(bar => {
+        bar.className = 'h-1 bg-white/20 rounded flex-1';
+    });
+    
+    // Set strength
+    const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-green-500'];
+    const texts = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    
+    for (let i = 0; i < Math.min(strength, 4); i++) {
+        bars[i].className = `h-1 rounded flex-1 ${colors[Math.min(strength - 1, 3)]}`;
+    }
+    
+    strengthText.textContent = texts[Math.min(strength, 4)];
+    strengthText.className = strength >= 3 ? 'text-green-400' : strength >= 2 ? 'text-yellow-400' : 'text-red-400';
+}
+
+function checkPasswordMatch() {
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('password_confirm').value;
+    const matchDiv = document.getElementById('password-match');
+    const nomatchDiv = document.getElementById('password-nomatch');
+    
+    if (confirm.length === 0) {
+        matchDiv.classList.add('hidden');
+        nomatchDiv.classList.add('hidden');
+        return;
+    }
+    
+    if (password === confirm) {
+        matchDiv.classList.remove('hidden');
+        nomatchDiv.classList.add('hidden');
+    } else {
+        matchDiv.classList.add('hidden');
+        nomatchDiv.classList.remove('hidden');
+    }
+}
+
+async function handleSignup(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    // Client-side validation
+    if (data.password !== data.password_confirm) {
+        showNotification('Passwords do not match', 'error');
+        return;
+    }
+    
+    if (!data.terms) {
+        showNotification('Please accept the terms and conditions', 'error');
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/signup', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message || 'Account created successfully!', 'success');
+            setTimeout(() => {
+                window.location.href = response.redirect || '/dashboard';
+            }, 1500);
+        } else {
+            throw new Error(response.message || 'Registration failed');
+        }
+        
+    } catch (error) {
+        console.error('Signup error:', error);
+        showNotification(error.message || 'Registration failed. Please try again.', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Initialize international telephone input
+document.addEventListener('DOMContentLoaded', function() {
+    const phoneInput = document.querySelector("#phone");
+    if (phoneInput) {
+        const iti = window.intlTelInput(phoneInput, {
+            initialCountry: "mx", // Mexico por defecto
+            preferredCountries: ['mx', 'us', 'es', 'co', 'ar', 'pe', 'cl'],
+            formatOnDisplay: true,
+            separateDialCode: false,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/utils.js"
+        });
+
+        // Update the phone input value when country changes
+        phoneInput.addEventListener('countrychange', function() {
+            // Format the number when country changes
+            if (phoneInput.value) {
+                phoneInput.value = iti.getNumber();
+            }
+        });
+
+        // Validate and format phone number on blur
+        phoneInput.addEventListener('blur', function() {
+            if (phoneInput.value) {
+                if (iti.isValidNumber()) {
+                    phoneInput.value = iti.getNumber();
+                    phoneInput.classList.remove('border-red-300');
+                    phoneInput.classList.add('border-green-300');
+                } else {
+                    phoneInput.classList.remove('border-green-300');
+                    phoneInput.classList.add('border-red-300');
+                }
+            }
+        });
+
+        // Ensure full international number is submitted
+        const form = phoneInput.closest('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                if (iti.isValidNumber()) {
+                    phoneInput.value = iti.getNumber();
+                } else {
+                    e.preventDefault();
+                    showNotification('Please enter a valid phone number', 'error');
+                    return false;
+                }
+            });
+        }
+    }
+});
+</script>
+
+<!-- International Telephone Input CSS and JS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/css/intlTelInput.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.1.1/js/intlTelInput.min.js"></script>
+
+<!-- Custom styles for the phone input -->
+<style>
+.iti {
+    width: 100%;
+}
+.iti__country-list {
+    z-index: 9999;
+}
+.iti__selected-flag {
+    border-radius: 0.75rem 0 0 0.75rem;
+    border-right: 1px solid #e5e7eb;
+}
+.iti__flag-container {
+    border-radius: 0.75rem 0 0 0.75rem;
+}
+#phone {
+    padding-left: 52px !important;
+}
+.iti--separate-dial-code .iti__selected-flag {
+    background-color: rgba(249, 250, 251, 0.8);
+}
+</style>
+
+{% endblock %}

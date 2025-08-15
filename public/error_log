@@ -1,0 +1,11 @@
+[15-Aug-2025 03:48:40 UTC] HTTP 404 (GET /uploads/avatars/user_2_______woonbin8_1755217213.jpg)
+[15-Aug-2025 03:48:40 UTC] [index.php:74] Base->run()
+[15-Aug-2025 03:48:41 UTC] HTTP 404 (GET /uploads/avatars/user_2_______woonbin8_1755217213.jpg)
+[15-Aug-2025 03:48:41 UTC] [index.php:74] Base->run()
+[15-Aug-2025 03:48:42 UTC] HTTP 404 (GET /uploads/avatars/user_2_______woonbin8_1755217213.jpg)
+[15-Aug-2025 03:48:42 UTC] [index.php:74] Base->run()
+[15-Aug-2025 03:48:42 UTC] HTTP 404 (GET /uploads/avatars/user_2_______woonbin8_1755217213.jpg)
+[15-Aug-2025 03:48:42 UTC] [index.php:74] Base->run()
+[15-Aug-2025 03:48:46 UTC] Call to undefined method App\Models\User::findById() [/home3/smartbm8/public_html/influenxy/app/Controllers/InstagramController.php:661]
+[15-Aug-2025 03:48:46 UTC] [/home3/smartbm8/public_html/influenxy/app/Controllers/InstagramController.php:429] App\Controllers\InstagramController->downloadProfilePicture()
+[15-Aug-2025 03:48:46 UTC] [index.php:74] Base->run()

@@ -1,0 +1,543 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Success/Error Messages -->
+        {% if _session.success %}
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6" role="alert">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ _session.success }}</span>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if _session.error %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl mb-6" role="alert">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ _session.error }}</span>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if ig_connected %}
+        <!-- Instagram Profile Header -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 shadow-2xl mb-8">
+            <!-- Glass overlay -->
+            <div class="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+            
+            <div class="relative p-4 sm:p-6 lg:p-8 text-white">
+                <div class="flex flex-col sm:flex-row lg:flex-row items-center sm:items-start lg:items-start space-y-4 sm:space-y-0 sm:space-x-6 lg:space-x-10">
+                    <!-- Profile Picture -->
+                    <div class="relative flex-shrink-0">
+                        {% if user.avatar %}
+                            <img src="/{{ user.avatar }}" alt="{{ user.name }}" 
+                                 class="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full border-4 sm:border-6 border-white/30 shadow-2xl object-cover">
+                        {% elseif current_user.avatar %}
+                            <img src="/{{ current_user.avatar }}" alt="{{ current_user.name }}" 
+                                 class="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full border-4 sm:border-6 border-white/30 shadow-2xl object-cover">
+                        {% else %}
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 lg:w-32 lg:h-32 xl:w-40 xl:h-40 rounded-full bg-white/20 border-4 sm:border-6 border-white/30 shadow-2xl flex items-center justify-center">
+                                <span class="text-2xl sm:text-3xl lg:text-4xl xl:text-6xl font-bold">{{ (current_user.name|default('U'))[0] | upper }}</span>
+    </div>
+                        {% endif %}
+                        
+                        <!-- Connected Badge -->
+                        <div class="absolute -bottom-1 -right-1 sm:-bottom-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 xl:w-12 xl:h-12 bg-green-500 rounded-full border-2 sm:border-4 border-white flex items-center justify-center shadow-lg">
+                            <svg class="w-3 h-3 sm:w-4 sm:h-4 lg:w-5 lg:h-5 xl:w-6 xl:h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    </div>
+                    
+                    <!-- Profile Info -->
+                    <div class="flex-1 text-center sm:text-left">
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold mb-2 sm:mb-3">@{{ current_user.ig_username }}</h1>
+                        <p class="text-lg sm:text-xl text-white/90 mb-4 sm:mb-6">{{ current_user.name }}</p>
+                        
+                        <!-- Stats Row -->
+                        <div class="flex justify-center sm:justify-start space-x-4 sm:space-x-8 mb-4 sm:mb-6">
+                    <div class="text-center">
+                                <div class="text-xl sm:text-2xl lg:text-3xl font-bold">{{ current_user.posts_count | number_format }}</div>
+                                <div class="text-white/80 text-xs sm:text-sm">posts</div>
+                    </div>
+                    <div class="text-center">
+                                <div class="text-xl sm:text-2xl lg:text-3xl font-bold">{{ current_user.followers_count | number_format }}</div>
+                                <div class="text-white/80 text-xs sm:text-sm">followers</div>
+                    </div>
+                    <div class="text-center">
+                                <div class="text-xl sm:text-2xl lg:text-3xl font-bold">{{ current_user.following_count | number_format }}</div>
+                                <div class="text-white/80 text-xs sm:text-sm">following</div>
+                </div>
+            </div>
+
+                        <!-- Bio -->
+                        {% if current_user.ig_bio %}
+                            <p class="text-white/90 mb-6 text-lg leading-relaxed max-w-2xl">
+                                {{ current_user.ig_bio | nl2br }}
+                            </p>
+                        {% endif %}
+                        
+                        <!-- Website -->
+                        {% if current_user.ig_website %}
+                            <a href="{{ current_user.ig_website }}" target="_blank" 
+                               class="inline-flex items-center text-white/90 hover:text-white transition-colors text-lg mb-6">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                                {{ current_user.ig_website }}
+                            </a>
+                        {% endif %}
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-4 mt-6">
+                            <!-- Refresh Button -->
+                            <form method="POST" action="/ig/refresh" class="inline-block">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button type="submit" 
+                                        class="bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-xl font-medium hover:bg-white/30 transition-all duration-200 flex items-center space-x-2 border border-white/30">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                    <span>Refresh Data</span>
+                                </button>
+                            </form>
+
+                            <!-- Disconnect Button -->
+                            <button onclick="confirmDisconnect()" 
+                                    class="bg-red-500/80 backdrop-blur-sm text-white px-6 py-3 rounded-xl font-medium hover:bg-red-600/80 transition-all duration-200 flex items-center space-x-2 border border-red-400/50">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                <span>Disconnect</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col space-y-3 lg:items-end">
+                        <button onclick="refreshProfile()" 
+                                class="px-6 py-3 bg-white/20 backdrop-blur-sm border border-white/30 text-white rounded-xl hover:bg-white/30 transition-all duration-300 font-medium">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Refresh Data
+                        </button>
+                        
+                        <a href="/dashboard" 
+                           class="px-6 py-3 bg-white/90 backdrop-blur-sm text-purple-600 rounded-xl hover:bg-white transition-all duration-300 font-medium text-center">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Private Account Alert -->
+        {% if user.ig_connected and notifications %}
+            {% for notification in notifications %}
+                {% if notification.type == 'account_private' and not notification.is_resolved %}
+                <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl shadow-xl border border-orange-200/50 p-6 mb-8">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zM11 7h2v2h-2V7zm0 4h2v6h-2v-6z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xl font-bold text-white mb-2">🔒 Account Privacy Notice</h3>
+                            <p class="text-white/90 text-sm leading-relaxed mb-4">
+                                Your Instagram account is currently set to <strong>private</strong>. For the comment exchange system to work properly, your account needs to be <strong>public</strong> so other users can view and comment on your posts.
+                            </p>
+                            <div class="bg-yellow-500/20 backdrop-blur-sm rounded-lg p-3 mb-4 border border-yellow-400/30">
+                                <p class="text-white/90 text-sm">
+                                    <strong>⏱️ Important:</strong> After making your account public, please wait <strong>1-5 minutes</strong> before clicking "Check Again" to allow our system to detect the change.
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 mb-4">
+                                <p class="text-white/80 text-sm font-medium mb-2">📱 How to make your account public:</p>
+                                <ol class="text-white/70 text-sm space-y-1 list-decimal list-inside">
+                                    <li>Open Instagram app on your phone</li>
+                                    <li>Go to your Profile → Settings</li>
+                                    <li>Select "Privacy" → "Account Privacy"</li>
+                                    <li>Turn OFF "Private account"</li>
+                                </ol>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <form method="POST" action="/ig/refresh" class="inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button type="submit" 
+                                            class="bg-white text-orange-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-50 transition-colors text-sm">
+                                        Check Again
+                                    </button>
+                                </form>
+                                <button onclick="dismissNotification({{ notification.id }})" 
+                                        class="text-white/80 hover:text-white text-sm underline">
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <!-- Posts Grid -->
+        {% if recent_posts|length > 0 %}
+        <div class="bg-white/60 backdrop-blur-lg rounded-3xl shadow-xl border border-white/20 p-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Recent Posts</h2>
+                <span class="text-gray-500 bg-gray-100 px-4 py-2 rounded-full">{{ recent_posts|length }} posts</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for post in recent_posts %}
+                <div class="group relative bg-white/80 backdrop-blur-sm rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer"
+                     onclick="openPostModal('{{ post.shortcode }}')">
+                    
+                    <!-- Post Media -->
+                    <div class="relative aspect-square overflow-hidden">
+                        {% if post.media_url %}
+                            {% if post.media_type == 'video' %}
+                                <!-- Video Thumbnail -->
+                                <video class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                                       muted preload="metadata">
+                                    <source src="/image_proxy.php?url={{ post.media_url | url_encode }}" type="video/mp4">
+                                </video>
+                                
+                                <!-- Video Play Icon -->
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
+                                    <div class="w-16 h-16 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg">
+                                        <svg class="w-8 h-8 text-gray-800 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                
+                                <!-- Video Badge -->
+                                <div class="absolute top-3 right-3 bg-black/50 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    VIDEO
+                                </div>
+                            {% else %}
+                                <!-- Image -->
+                                <img src="/image_proxy.php?url={{ post.media_url | url_encode }}" alt="Instagram Post" 
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            {% endif %}
+                        {% else %}
+                            <!-- Placeholder -->
+                            <div class="w-full h-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                                <svg class="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.887 2.747.097.119.112.223.083.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.162-1.499-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.746-1.378l-.747 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.624 0 11.99-5.367 11.99-11.987C24.007 5.367 18.641.001 12.017.001z"/>
+                                </svg>
+                        </div>
+                    {% endif %}
+                        
+                        <!-- Hover Overlay -->
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300"></div>
+                    </div>
+                    
+                    <!-- Post Info -->
+                    <div class="p-5">
+                    {% if post.caption %}
+                            <p class="text-gray-700 text-sm line-clamp-3 mb-4 leading-relaxed">{{ post.caption }}</p>
+                    {% endif %}
+                        
+                        <div class="flex items-center justify-between text-sm text-gray-500">
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    {{ post.likes_count | number_format }}
+                                </span>
+                                <span class="flex items-center">
+                                    <svg class="w-4 h-4 mr-1 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
+                                    {{ post.comments_count | number_format }}
+                                </span>
+                    </div>
+                            
+                    {% if post.permalink %}
+                                <a href="{{ post.permalink }}" target="_blank" 
+                                   class="text-purple-600 hover:text-purple-700 font-medium" 
+                                   onclick="event.stopPropagation()">
+                                    View on IG →
+                        </a>
+                    {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <!-- No Posts -->
+        <div class="bg-white/60 backdrop-blur-lg rounded-3xl shadow-xl border border-white/20 p-12 text-center">
+            <div class="w-24 h-24 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-3">No posts found</h3>
+            <p class="text-gray-600 mb-6">We haven't synced any posts from your Instagram account yet.</p>
+            <button onclick="refreshProfile()" 
+                    class="px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-medium">
+                Sync Posts Now
+            </button>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Not Connected State -->
+        <div class="bg-white/60 backdrop-blur-lg rounded-3xl shadow-xl border border-white/20 p-12 text-center">
+            <div class="w-32 h-32 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-8">
+                <svg class="w-16 h-16 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.887 2.747.097.119.112.223.083.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.162-1.499-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.746-1.378l-.747 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.624 0 11.99-5.367 11.99-11.987C24.007 5.367 18.641.001 12.017.001z"/>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Connect Your Instagram</h1>
+            <p class="text-xl text-gray-600 mb-8">Link your Instagram account to start tracking your posts and engagement</p>
+            <a href="/ig/connect" 
+               class="px-8 py-4 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition-colors font-medium text-lg">
+                    Connect Instagram Account
+                </a>
+        </div>
+    {% endif %}
+    </div>
+</div>
+
+<!-- Post Modal (Glass Effect) -->
+<div id="postModal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop with blur -->
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closePostModal()"></div>
+    
+    <!-- Modal Content -->
+    <div class="relative min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 max-w-2xl w-full max-h-[90vh] overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-200/30">
+                <div class="flex items-center space-x-3">
+                    {% if current_user.avatar %}
+                        <img src="/{{ current_user.avatar }}" alt="{{ current_user.name }}" 
+                             class="w-8 h-8 rounded-full object-cover">
+                    {% else %}
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">{{ (current_user.name|default('U'))[0] | upper }}</span>
+                        </div>
+                    {% endif %}
+                    <span class="font-semibold text-gray-900">@{{ current_user.ig_username }}</span>
+                </div>
+                <button onclick="closePostModal()" 
+                        class="w-8 h-8 bg-gray-100/50 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-gray-200/50 transition-colors">
+                    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div id="modalContent" class="overflow-y-auto max-h-[75vh]">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Post Modal Functions
+function openPostModal(shortcode) {
+    const modal = document.getElementById('postModal');
+    const content = document.getElementById('modalContent');
+    
+    // Find the post data by shortcode
+    const posts = {{ recent_posts|json_encode|raw }};
+    const post = posts.find(p => p.shortcode === shortcode);
+    
+    console.log('Modal Debug:', { shortcode, posts, post }); // Debug line
+    
+    if (post) {
+        let mediaHtml = '';
+        if (post.media_url) {
+            if (post.media_type === 'video') {
+                mediaHtml = `
+                    <div class="relative mb-4">
+                        <video controls class="w-full rounded-xl" style="max-height: 500px; object-fit: cover;">
+                            <source src="/image_proxy.php?url=${encodeURIComponent(post.media_url)}" type="video/mp4">
+                            Su navegador no soporta videos HTML5.
+                        </video>
+                        <div class="absolute top-3 left-3 bg-black/60 text-white px-2 py-1 rounded-lg text-xs font-medium">
+                            📹 VIDEO
+                        </div>
+                    </div>
+                `;
+            } else {
+                mediaHtml = `
+                    <div class="relative mb-4">
+                        <img src="/image_proxy.php?url=${encodeURIComponent(post.media_url)}" alt="Instagram Post" class="w-full rounded-xl object-cover" style="max-height: 500px;">
+                        <div class="absolute top-3 left-3 bg-black/60 text-white px-2 py-1 rounded-lg text-xs font-medium">
+                            📷 FOTO
+                        </div>
+                    </div>
+                `;
+            }
+        } else {
+            mediaHtml = `
+                <div class="mb-4 bg-gray-100 rounded-xl h-64 flex items-center justify-center">
+                    <div class="text-center text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <p class="text-sm">Sin imagen disponible</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        content.innerHTML = `
+            <!-- Post Image/Video -->
+            ${mediaHtml}
+            
+            <!-- Post Caption -->
+            ${post.caption ? `
+                <div class="px-4 pb-4">
+                    <p class="text-gray-800 leading-relaxed text-sm">${post.caption}</p>
+                </div>
+            ` : `
+                <div class="px-4 pb-4">
+                    <p class="text-gray-500 italic text-sm">Sin descripción</p>
+                </div>
+            `}
+            
+            <!-- Post Stats -->
+            <div class="px-4 py-3 border-t border-gray-200/50">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-6">
+                        <div class="flex items-center space-x-1 text-gray-600">
+                            <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                            <span class="text-sm font-medium">${(post.likes_count || 0).toLocaleString()}</span>
+                        </div>
+                        <div class="flex items-center space-x-1 text-gray-600">
+                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                        </svg>
+                            <span class="text-sm font-medium">${(post.comments_count || 0).toLocaleString()}</span>
+                    </div>
+                    </div>
+                    
+                    <!-- View on Instagram Button -->
+                    ${post.permalink ? `
+                        <a href="${post.permalink}" target="_blank" 
+                           class="inline-flex items-center space-x-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                            <span>Ver en Instagram</span>
+                        </a>
+                    ` : `
+                        <span class="text-gray-400 text-sm">Sin enlace disponible</span>
+                    `}
+                </div>
+        </div>
+        `;
+    } else {
+        // Show error message if post not found
+        content.innerHTML = `
+            <div class="p-8 text-center">
+                <div class="mb-4">
+                    <svg class="w-16 h-16 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.314 15.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+    </div>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">Post no encontrado</h3>
+                <p class="text-gray-500 text-sm">No se pudo cargar la información del post.</p>
+                <p class="text-gray-400 text-xs mt-2">Shortcode buscado: ${shortcode}</p>
+                <p class="text-gray-400 text-xs">Posts disponibles: ${posts.length}</p>
+                <p class="text-gray-400 text-xs">Shortcodes: ${posts.map(p => p.shortcode).join(', ')}</p>
+</div>
+        `;
+    }
+    
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePostModal() {
+    const modal = document.getElementById('postModal');
+    modal.classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+// Refresh Profile Function
+function refreshProfile() {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    button.innerHTML = '<svg class="w-4 h-4 animate-spin inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>Syncing...';
+    button.disabled = true;
+    
+    // Make AJAX call to refresh endpoint
+    fetch('/ig/refresh', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'csrf_token={{ csrf_token }}'
+    })
+    .then(response => {
+        if (response.ok) {
+            // Success - reload page to show new posts
+            location.reload();
+        } else {
+            return response.text().then(text => {
+                throw new Error(text || 'Failed to sync posts');
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Sync error:', error);
+        button.innerHTML = originalText;
+        button.disabled = false;
+        
+        // Show error message
+        alert('Failed to sync posts: ' + error.message);
+    });
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closePostModal();
+    }
+});
+
+// Disconnect Instagram account
+function confirmDisconnect() {
+    if (confirm('¿Estás seguro de que quieres desconectar tu cuenta de Instagram?\n\nEsto eliminará:\n• Credenciales guardadas\n• Posts sincronizados\n• Estadísticas de Instagram\n\nEsta acción no se puede deshacer.')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/ig/disconnect';
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrf_token';
+        csrfToken.value = '{{ csrf_token }}';
+        
+        form.appendChild(csrfToken);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

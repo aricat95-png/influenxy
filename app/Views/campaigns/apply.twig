@@ -1,0 +1,399 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- Back Button -->
+    <div class="flex items-center space-x-3">
+        <a href="/campaigns/{{ campaign.id }}" class="inline-flex items-center px-4 py-2 bg-white/40 border border-white/30 text-gray-700 rounded-xl font-medium hover:bg-white/50 transition-all duration-200">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Volver a Detalles
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl gradient-rosa flex items-center justify-center mb-4 shadow-glow-rosa animate-float">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m8 6V8a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2z"/>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Aplicar a Campaña</h1>
+        <p class="text-gray-600">{{ campaign.title }}</p>
+        <p class="text-sm text-gray-500">{{ campaign.company.company_name }}</p>
+    </div>
+
+    <!-- Información de la Campaña -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">📋 Resumen de la Campaña</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div class="text-center p-4 bg-white/30 rounded-xl">
+                <div class="text-2xl font-bold text-gray-800">${{ campaign.budget | number_format }}</div>
+                <div class="text-sm text-gray-600">Presupuesto</div>
+            </div>
+            <div class="text-center p-4 bg-white/30 rounded-xl">
+                <div class="text-2xl font-bold text-menta-600">{{ campaign.fee_percent }}%</div>
+                <div class="text-sm text-gray-600">Comisión</div>
+            </div>
+            <div class="text-center p-4 bg-white/30 rounded-xl">
+                <div class="text-2xl font-bold text-lavanda-600">${{ (campaign.budget * 0.8) | number_format }}</div>
+                <div class="text-sm text-gray-600">Fee Máximo</div>
+            </div>
+        </div>
+
+        <div class="p-4 bg-rosa-50 border border-rosa-200 rounded-xl">
+            <p class="text-sm text-rosa-700">
+                <strong>💡 Tip:</strong> El fee que propongas debe ser razonable basado en tu audiencia y el presupuesto de la campaña. 
+                Las propuestas competitivas tienen más posibilidades de ser aceptadas.
+            </p>
+        </div>
+    </div>
+
+    <!-- Verificación de Requisitos -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">✅ Verificación de Requisitos</h2>
+        
+        <div class="space-y-3">
+            <!-- Seguidores -->
+            {% set meets_followers = user.followers_count >= (campaign.requirements.min_followers | default(0)) %}
+            <div class="flex items-center justify-between p-3 {{ meets_followers ? 'bg-menta-50 border border-menta-200' : 'bg-coral-50 border border-coral-200' }} rounded-xl">
+                <div class="flex items-center space-x-3">
+                    <div class="w-6 h-6 rounded-full {{ meets_followers ? 'bg-menta-500' : 'bg-coral-500' }} flex items-center justify-center">
+                        {% if meets_followers %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        {% else %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <span class="text-sm font-medium {{ meets_followers ? 'text-menta-700' : 'text-coral-700' }}">
+                        Seguidores Mínimos: {{ campaign.requirements.min_followers | default(0) | number_format }}
+                    </span>
+                </div>
+                <span class="text-sm {{ meets_followers ? 'text-menta-600' : 'text-coral-600' }}">
+                    Tienes: {{ user.followers_count | number_format }}
+                </span>
+            </div>
+
+            <!-- Instagram Conectado -->
+            <div class="flex items-center justify-between p-3 {{ user.ig_connected ? 'bg-menta-50 border border-menta-200' : 'bg-coral-50 border border-coral-200' }} rounded-xl">
+                <div class="flex items-center space-x-3">
+                    <div class="w-6 h-6 rounded-full {{ user.ig_connected ? 'bg-menta-500' : 'bg-coral-500' }} flex items-center justify-center">
+                        {% if user.ig_connected %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        {% else %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <span class="text-sm font-medium {{ user.ig_connected ? 'text-menta-700' : 'text-coral-700' }}">
+                        Instagram Conectado
+                    </span>
+                </div>
+                <span class="text-sm {{ user.ig_connected ? 'text-menta-600' : 'text-coral-600' }}">
+                    {% if user.ig_connected %}
+                        @{{ user.ig_username }}
+                    {% else %}
+                        No conectado
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Suscripción Activa -->
+            {% set has_subscription = user.subscription_status == 'active' %}
+            <div class="flex items-center justify-between p-3 {{ has_subscription ? 'bg-menta-50 border border-menta-200' : 'bg-durazno-50 border border-durazno-200' }} rounded-xl">
+                <div class="flex items-center space-x-3">
+                    <div class="w-6 h-6 rounded-full {{ has_subscription ? 'bg-menta-500' : 'bg-durazno-500' }} flex items-center justify-center">
+                        {% if has_subscription %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        {% else %}
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L5.082 15.5c-.77.833.192 2.5 1.732 2.5z"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <span class="text-sm font-medium {{ has_subscription ? 'text-menta-700' : 'text-durazno-700' }}">
+                        Suscripción Premium
+                    </span>
+                </div>
+                <span class="text-sm {{ has_subscription ? 'text-menta-600' : 'text-durazno-600' }}">
+                    {% if has_subscription %}
+                        Plan {{ user.subscription_plan | title }}
+                    {% else %}
+                        <a href="/subscription" class="underline">Activar Plan</a>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulario de Aplicación -->
+    {% if meets_followers and user.ig_connected %}
+        <div class="glass-card rounded-2xl p-6 shadow-soft">
+            <h2 class="text-lg font-bold text-gray-800 mb-4">📝 Tu Propuesta</h2>
+            
+            <form id="application-form" onsubmit="handleApplicationSubmit(event)" class="space-y-6">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="campaign_id" value="{{ campaign.id }}">
+                
+                <!-- Fee Propuesto -->
+                <div>
+                    <label for="agreed_fee" class="block text-sm font-medium text-gray-700 mb-2">
+                        Fee Propuesto (USD) *
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-3 text-gray-500">$</span>
+                        <input 
+                            id="agreed_fee" 
+                            name="agreed_fee" 
+                            type="number" 
+                            step="0.01"
+                            min="50"
+                            max="{{ (campaign.budget * 0.8) | round(2) }}"
+                            required 
+                            class="w-full px-4 py-3 pl-8 bg-white/60 border border-white/40 rounded-xl text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rosa-400 focus:border-transparent transition-all duration-200 shadow-soft"
+                            placeholder="Ej: 500.00"
+                        >
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500 space-y-1">
+                        <p>• Mínimo: $50 USD</p>
+                        <p>• Máximo recomendado: ${{ (campaign.budget * 0.8) | number_format(2) }} USD (80% del presupuesto)</p>
+                        <p>• La empresa pagará: $<span id="company-payment">0.00</span> (tu fee + {{ campaign.fee_percent }}% comisión)</p>
+                    </div>
+                </div>
+
+                <!-- Mensaje de Aplicación -->
+                <div>
+                    <label for="application_message" class="block text-sm font-medium text-gray-700 mb-2">
+                        ¿Por qué eres perfecta para esta campaña? *
+                    </label>
+                    <textarea 
+                        id="application_message" 
+                        name="application_message" 
+                        rows="6"
+                        required
+                        maxlength="1000"
+                        class="w-full px-4 py-3 bg-white/60 border border-white/40 rounded-xl text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-rosa-400 focus:border-transparent transition-all duration-200 resize-none shadow-soft"
+                        placeholder="Comparte tu experiencia, estilo de contenido, y por qué tu audiencia sería perfecta para esta marca..."
+                    ></textarea>
+                    <div class="mt-1 text-xs text-gray-500">
+                        <span id="char-count">0</span>/1000 caracteres
+                    </div>
+                </div>
+
+                <!-- Información Adicional -->
+                <div class="p-4 bg-lavanda-50 border border-lavanda-200 rounded-xl">
+                    <h3 class="font-medium text-lavanda-800 mb-2">💡 Tips para una aplicación exitosa:</h3>
+                    <ul class="text-sm text-lavanda-700 space-y-1">
+                        <li>• Menciona tu experiencia relevante con marcas similares</li>
+                        <li>• Describe tu estilo de contenido y audiencia</li>
+                        <li>• Sé específica sobre cómo promocionarías la marca</li>
+                        <li>• Incluye métricas de engagement si las tienes</li>
+                        <li>• Sé auténtica y profesional</li>
+                    </ul>
+                </div>
+
+                <!-- Términos y Condiciones -->
+                <div class="flex items-start space-x-3">
+                    <input 
+                        id="accept_terms" 
+                        name="accept_terms" 
+                        type="checkbox" 
+                        required
+                        class="mt-1 h-4 w-4 text-rosa-500 bg-white/60 border-white/40 rounded focus:ring-rosa-400 focus:ring-offset-0"
+                    >
+                    <label for="accept_terms" class="text-sm text-gray-700">
+                        Acepto los términos de la campaña y entiendo que:
+                        <ul class="mt-1 ml-4 space-y-1 text-xs text-gray-600">
+                            <li>• Mi aplicación será revisada por la empresa</li>
+                            <li>• El pago se realizará una vez completada la campaña</li>
+                            <li>• Debo cumplir con todos los requisitos de contenido</li>
+                            <li>• Influenxy cobrará {{ campaign.fee_percent }}% de comisión</li>
+                        </ul>
+                    </label>
+                </div>
+
+                <!-- Botones -->
+                <div class="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
+                    <button 
+                        type="submit" 
+                        class="flex-1 gradient-rosa text-white px-6 py-3 rounded-xl font-medium shadow-soft hover:shadow-glow-rosa focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rosa-400 transition-all duration-200"
+                    >
+                        <span class="flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                            <span>Enviar Aplicación</span>
+                        </span>
+                    </button>
+                    
+                    <a 
+                        href="/campaigns/{{ campaign.id }}" 
+                        class="flex-1 text-center px-6 py-3 border border-white/30 text-gray-700 rounded-xl font-medium bg-white/30 hover:bg-white/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 transition-all duration-200"
+                    >
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <!-- Mensaje de Requisitos No Cumplidos -->
+        <div class="glass-card rounded-2xl p-8 shadow-soft text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-coral-100 flex items-center justify-center mb-4">
+                <svg class="w-8 h-8 text-coral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L5.082 15.5c-.77.833.192 2.5 1.732 2.5z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">No puedes aplicar aún</h3>
+            <p class="text-gray-600 mb-6">Necesitas cumplir con todos los requisitos antes de aplicar a esta campaña.</p>
+            
+            <div class="space-y-3">
+                {% if not user.ig_connected %}
+                    <a href="/ig/connect" class="block px-6 py-3 gradient-coral text-white rounded-xl font-medium shadow-soft hover:shadow-glow transition-all duration-200">
+                        📸 Conectar Instagram
+                    </a>
+                {% endif %}
+                
+                {% if not meets_followers %}
+                    <div class="px-6 py-3 bg-gray-200 text-gray-500 rounded-xl font-medium">
+                        Necesitas {{ campaign.requirements.min_followers | number_format }} seguidores
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Calcular pago de la empresa en tiempo real
+document.getElementById('agreed_fee').addEventListener('input', function() {
+    const fee = parseFloat(this.value) || 0;
+    const feePercent = {{ campaign.fee_percent }};
+    const companyPayment = fee * (1 + feePercent / 100);
+    
+    document.getElementById('company-payment').textContent = companyPayment.toFixed(2);
+});
+
+// Contador de caracteres
+document.getElementById('application_message').addEventListener('input', function() {
+    const count = this.value.length;
+    document.getElementById('char-count').textContent = count;
+    
+    if (count > 900) {
+        document.getElementById('char-count').className = 'text-coral-600 font-medium';
+    } else {
+        document.getElementById('char-count').className = '';
+    }
+});
+
+// Enviar aplicación
+async function handleApplicationSubmit(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    // Validaciones adicionales
+    const fee = parseFloat(data.agreed_fee);
+    const maxFee = {{ (campaign.budget * 0.8) | round(2) }};
+    
+    if (fee < 50) {
+        showNotification('El fee mínimo es $50 USD', 'error');
+        return;
+    }
+    
+    if (fee > maxFee) {
+        showNotification(`El fee máximo recomendado es $${maxFee}`, 'warning');
+        if (!confirm('¿Estás segura de que quieres proponer un fee tan alto? Esto podría reducir tus posibilidades de ser aceptada.')) {
+            return;
+        }
+    }
+    
+    if (data.application_message.length < 100) {
+        showNotification('Tu mensaje debe tener al menos 100 caracteres', 'error');
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/campaigns/apply', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            setTimeout(() => {
+                window.location.href = response.redirect || '/campaigns/{{ campaign.id }}';
+            }, 2000);
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        console.error('Application submission error:', error);
+        showNotification(error.message || 'Error al enviar la aplicación', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Animaciones y efectos
+document.addEventListener('DOMContentLoaded', function() {
+    // Calcular pago inicial
+    const feeInput = document.getElementById('agreed_fee');
+    if (feeInput.value) {
+        feeInput.dispatchEvent(new Event('input'));
+    }
+    
+    // Animación de entrada
+    const cards = document.querySelectorAll('.glass-card');
+    cards.forEach((card, index) => {
+        setTimeout(() => {
+            card.classList.add('animate-fade-in-up');
+        }, index * 100);
+    });
+    
+    // Vibración en móvil
+    const inputs = document.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(30);
+            }
+        });
+    });
+});
+</script>
+
+<style>
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fade-in-up 0.6s ease-out forwards;
+}
+</style>
+{% endblock %}

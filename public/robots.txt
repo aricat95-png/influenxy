@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+# Influenxy - SEO optimized robots.txt
+# Allow crawling of public content
+
+# Disallow sensitive areas
+Disallow: /admin/
+Disallow: /api/
+Disallow: /logs/
+Disallow: /vendor/
+Disallow: /config/
+Disallow: /workers/
+Disallow: /*.env
+Disallow: /*.sql
+Disallow: /*.log
+
+# Allow static assets
+Allow: /assets/
+Allow: /public/
+
+# Sitemap location
+Sitemap: https://influenxy.befamex.com/sitemap.xml

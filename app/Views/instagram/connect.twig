@@ -1,0 +1,268 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-400 via-purple-400 to-orange-400 flex items-center justify-center mb-4 shadow-glow animate-float">
+            <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-neutral-800 mb-2">Connect Your Instagram Account</h1>
+        <p class="text-neutral-600">Securely connect your Instagram account to start participating in our comment exchange community and apply to brand campaigns.</p>
+    </div>
+
+    {% if safe_mode %}
+        <div class="glass-card rounded-2xl p-4 border-2 border-yellow-200/50 bg-yellow-50/20">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-yellow-100/80 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L5.082 15.5c-.77.833.192 2.5 1.732 2.5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-medium text-yellow-800">Safe Mode Active</h3>
+                    <p class="text-sm text-yellow-700">Your credentials won't be used for real API calls. You can use dummy data for testing.</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Connection Form -->
+    <div class="glass-card rounded-2xl p-8 shadow-soft">
+        <!-- Error Messages -->
+        {% if errors and errors|length > 0 %}
+            <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-red-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-medium text-red-800">Error al conectar Instagram</h3>
+                        <div class="mt-1">
+                            {% for error in errors %}
+                                <p class="text-sm text-red-700">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <form id="connect-form" method="POST" action="/ig/connect" class="space-y-6">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            
+            <div>
+                <label for="ig_username" class="block text-sm font-medium text-neutral-700 mb-2">
+                    Instagram Username
+                </label>
+                <div class="relative">
+                    <span class="absolute left-3 top-3 text-neutral-500">@</span>
+                    <input 
+                        id="ig_username" 
+                        name="ig_username" 
+                        type="text" 
+                        required 
+                        class="w-full px-4 py-3 pl-8 bg-white/60 border border-white/40 rounded-xl text-neutral-800 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all duration-200 shadow-soft"
+                        placeholder="your_username"
+                        value="{{ old.ig_username | default(safe_mode ? 'test_user' : '') }}"
+                    >
+                </div>
+                <p class="mt-1 text-xs text-neutral-500">Enter your Instagram username without the @ symbol</p>
+            </div>
+
+            <div>
+                <label for="ig_password" class="block text-sm font-medium text-neutral-700 mb-2">
+                    Instagram Password
+                </label>
+                <div class="relative">
+                    <input 
+                        id="ig_password" 
+                        name="ig_password" 
+                        type="password" 
+                        required 
+                        class="w-full px-4 py-3 bg-white/60 border border-white/40 rounded-xl text-neutral-800 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-transparent transition-all duration-200 pr-12 shadow-soft"
+                        placeholder="Enter your password"
+                        {% if safe_mode %}value="test_password"{% endif %}
+                    >
+                    <button type="button" onclick="togglePassword('ig_password')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-500 hover:text-neutral-700">
+                        <svg id="ig_password-eye" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="bg-blue-50/50 border border-blue-200/50 rounded-xl p-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-blue-800">Your Security is Our Priority</h4>
+                        <ul class="mt-1 text-xs text-blue-700 space-y-1">
+                            <li>• Your password is encrypted with AES-256-GCM before storage</li>
+                            <li>• We only use your credentials to interact with Instagram on your behalf</li>
+                            <li>• You can disconnect your account at any time</li>
+                            <li>• We never store your password in plain text</li>
+                        </ul>
+                        
+                        <div class="mt-3 p-2 bg-amber-50/80 rounded-lg border border-amber-200/50">
+                            <h5 class="text-xs font-medium text-amber-800">Important Note</h5>
+                            <p class="text-xs text-amber-700 mt-1">
+                                Our current API can verify that your username exists, but cannot validate passwords in real-time. 
+                                Please ensure your credentials are correct for proper functionality.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms Agreement -->
+            <div class="flex items-start space-x-3">
+                <input 
+                    id="agree_terms" 
+                    name="agree_terms" 
+                    type="checkbox" 
+                    required
+                    class="mt-1 h-4 w-4 text-primary-500 bg-white/60 border-white/40 rounded focus:ring-primary-400 focus:ring-offset-0"
+                >
+                <label for="agree_terms" class="text-sm text-neutral-700">
+                    I understand that {{ app_name }} will use my Instagram credentials to automatically interact with Instagram on my behalf, including posting comments and fetching my posts. I agree to the 
+                    <a href="/terms" class="text-primary-600 hover:text-primary-700 underline">Terms of Service</a> 
+                    and 
+                    <a href="/privacy" class="text-primary-600 hover:text-primary-700 underline">Privacy Policy</a>.
+                </label>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="flex space-x-4">
+                <button 
+                    type="submit" 
+                    class="flex-1 btn-salmon"
+                >
+                    <span class="flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/>
+                        </svg>
+                        <span>Connect Instagram Account</span>
+                    </span>
+                </button>
+                
+                <a 
+                    href="/dashboard" 
+                    class="px-6 py-3 border border-white/30 text-neutral-700 rounded-xl font-medium bg-white/30 hover:bg-white/40 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 transition-all duration-200 shadow-soft"
+                >
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Benefits -->
+    <div class="glass-card rounded-2xl p-6 shadow-soft">
+        <h3 class="text-lg font-semibold text-neutral-800 mb-4">What happens after connecting?</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl gradient-mint flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                </div>
+                <h4 class="font-medium text-neutral-800">Automatic Comments</h4>
+                <p class="text-sm text-neutral-600 mt-1">Other users will comment on your posts naturally and realistically</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.34 15.84c-.688-.06-1.386-.09-2.09-.09H7.5a4.5 4.5 0 1 1 0-9h.75c.704 0 1.402-.03 2.09-.09m0 9.18c.253.962.584 1.892.985 2.783.247.55.06 1.21-.463 1.511l-.657.38c-.551.318-1.26.117-1.527-.461a20.845 20.845 0 0 1-1.44-4.282m3.102.069a18.03 18.03 0 0 1-.59-4.59c0-1.586.205-3.124.59-4.59m0 9.18a23.848 23.848 0 0 1 8.835 2.535M10.34 6.66a23.847 23.847 0 0 0 8.835-2.535m0 0A23.74 23.74 0 0 0 18.795 3m.38 1.125a23.91 23.91 0 0 1 1.014 5.395m-1.014 8.855c-.118.38-.245.754-.38 1.125m.38-1.125a23.91 23.91 0 0 0 1.014-5.395m0-3.46c.495.413.811 1.035.811 1.73 0 .695-.316 1.317-.811 1.73m0-3.46a24.347 24.347 0 0 1 0 3.46"/>
+                    </svg>
+                </div>
+                <h4 class="font-medium text-neutral-800">Brand Campaigns</h4>
+                <p class="text-sm text-neutral-600 mt-1">Apply to campaigns from major brands and earn money</p>
+            </div>
+            
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-green-400 to-emerald-400 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/>
+                    </svg>
+                </div>
+                <h4 class="font-medium text-neutral-800">Growth Analytics</h4>
+                <p class="text-sm text-neutral-600 mt-1">Track your engagement growth and earnings over time</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(inputId + '-eye');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        eye.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
+        `;
+    } else {
+        input.type = 'password';
+        eye.innerHTML = `
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        `;
+    }
+}
+
+async function handleConnect(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    // Client-side validation
+    if (!data.agree_terms) {
+        showNotification('Please accept the terms and conditions', 'error');
+        return;
+    }
+    
+    if (!data.ig_username || !data.ig_password) {
+        showNotification('Please fill in all fields', 'error');
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/ig/connect', {
+            method: 'POST',
+            body: data
+        });
+        
+        if (response.success) {
+            showNotification(response.message || 'Instagram account connected successfully!', 'success');
+            setTimeout(() => {
+                window.location.href = response.redirect || '/dashboard';
+            }, 1500);
+        } else {
+            throw new Error(response.message || 'Connection failed');
+        }
+        
+    } catch (error) {
+        console.error('Instagram connection error:', error);
+        showNotification(error.message || 'Failed to connect Instagram account. Please try again.', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+</script>
+{% endblock %}

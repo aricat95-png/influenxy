@@ -1,0 +1,141 @@
+# ===============================================
+# INFLUENXY - Configuración de Entorno
+# ===============================================
+# Copia este archivo como .env y configura tus valores
+
+# ===============================================
+# CONFIGURACIÓN DE LA APLICACIÓN
+# ===============================================
+APP_NAME="Influenxy"
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://influenxy.befamex.com
+APP_KEY=f7a8b9c2d4e6f1a3b8c5d9e2f6a4b7c9
+
+# ===============================================
+# BASE DE DATOS
+# ===============================================
+DB_HOST=localhost
+DB_NAME=smartbm8_influenxy
+DB_USER=smartbm8_mnrchis
+DB_PASS=TMwv1v0YR4wQ!
+DB_CHARSET=utf8mb4
+DB_PORT=3306
+
+# ===============================================
+# INSTAGRAM RAPIDAPI
+# ===============================================
+# Obtener de: https://rapidapi.com/thetechguy32744/api/instagram-scraper-stable-api
+RAPIDAPI_KEY=d86553f0e3mshe5c87d62ad918abp11a4bejsnef8e16b05083
+IG_HOST_COMMENTS=instagram-scraper-stable-api.p.rapidapi.com
+IG_HOST_METADATA=instagram-scraper-stable-api.p.rapidapi.com
+
+# Modo seguro (usar 'true' para desarrollo, 'false' para producción)
+SAFE_MODE=false
+
+PROXY_URL=
+
+# ===============================================
+# PAYPAL (PAGOS Y SUSCRIPCIONES)
+# ===============================================
+# Obtener de: https://developer.paypal.com/
+PAYPAL_CLIENT_ID=tu-client-id-paypal
+PAYPAL_CLIENT_SECRET=tu-client-secret-paypal
+PAYPAL_ENVIRONMENT=sandbox
+PAYPAL_WEBHOOK_ID=tu-webhook-id-opcional
+
+# ===============================================
+# PLANES DE SUSCRIPCIÓN (USD)
+# ===============================================
+BASIC_PLAN_PRICE=9.99
+PRO_PLAN_PRICE=19.99
+VIP_PLAN_PRICE=39.99
+
+# ===============================================
+# CONFIGURACIÓN DE SEGURIDAD
+# ===============================================
+CSRF_TOKEN_TTL=3600
+SESSION_EXPIRE=86400
+
+# ===============================================
+# LÍMITES DE COMENTARIOS
+# ===============================================
+MAX_COMMENTS_PER_HOUR=10
+MAX_COMMENTS_PER_DAY=100
+COMMENT_DELAY_MIN=30
+COMMENT_DELAY_MAX=360
+
+# ===============================================
+# CONFIGURACIÓN DE LOGS
+# ===============================================
+LOG_LEVEL=info
+LOG_FILE=logs/app.log
+
+# ===============================================
+# CONFIGURACIÓN DE WORKERS
+# ===============================================
+WORKER_MAX_JOBS_PER_RUN=20
+WORKER_CLEANUP_DAYS=7
+
+# ===============================================
+# EMAIL (OPCIONAL)
+# ===============================================
+MAIL_DRIVER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=tu-email@gmail.com
+MAIL_PASSWORD=tu-app-password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=noreply@tudominio.com
+MAIL_FROM_NAME="${APP_NAME}"
+
+# ===============================================
+# CONFIGURACIÓN DE ARCHIVOS
+# ===============================================
+UPLOAD_MAX_SIZE=5242880
+UPLOAD_ALLOWED_TYPES=jpg,jpeg,png,gif,webp
+
+# ===============================================
+# CACHE
+# ===============================================
+CACHE_DRIVER=file
+CACHE_TTL=3600
+
+# ===============================================
+# API
+# ===============================================
+API_RATE_LIMIT=100
+API_RATE_WINDOW=3600
+
+# ===============================================
+# CARACTERÍSTICAS HABILITADAS
+# ===============================================
+ENABLE_REGISTRATIONS=true
+ENABLE_CAMPAIGNS=true
+ENABLE_COMMENT_EXCHANGE=true
+ENABLE_PAYPAL_PAYMENTS=true
+ENABLE_EMAIL_NOTIFICATIONS=false
+
+# ===============================================
+# DESARROLLO/DEBUG
+# ===============================================
+ENABLE_QUERY_LOG=false
+ENABLE_DEBUG_TOOLBAR=false
+
+# ===============================================
+# CONFIGURACIÓN ESPECÍFICA PARA LATINOAMÉRICA
+# ===============================================
+DEFAULT_TIMEZONE=America/Mexico_City
+DEFAULT_LANGUAGE=es
+DEFAULT_CURRENCY=USD
+
+# ===============================================
+# NOTA IMPORTANTE PARA PRODUCCIÓN:
+# ===============================================
+# 1. Cambiar APP_ENV=production
+# 2. Cambiar APP_DEBUG=false
+# 3. Cambiar SAFE_MODE=false
+# 4. Cambiar PAYPAL_ENVIRONMENT=production
+# 5. Usar claves reales de PayPal y RapidAPI
+# 6. Generar APP_KEY única y segura
+# ===============================================

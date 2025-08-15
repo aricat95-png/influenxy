@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error 403 - Acceso Denegado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #fdf2f8 0%, #f0fdfa 25%, #f8f6ff 50%, #fffaf0 75%, #fdf2f8 100%);
+        }
+        .btn-salmon {
+            background: #ff6b6b;
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 12px 24px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(255, 107, 107, 0.25);
+        }
+        .btn-salmon:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.35);
+        }
+    </style>
+</head>
+<body class="h-full gradient-bg">
+    <!-- Background Decoration -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-gradient-to-br from-pink-300/30 to-orange-300/30 blur-3xl animate-pulse"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-gradient-to-tr from-teal-300/30 to-purple-300/30 blur-3xl animate-pulse delay-1000"></div>
+    </div>
+
+    <div class="relative min-h-full flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full">
+            <!-- Logo -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center space-x-3">
+                    <img src="/assets/logo.png" alt="Influenxy" class="h-12 w-auto">
+                    <span class="text-2xl font-bold text-gray-800">Influenxy</span>
+                </div>
+            </div>
+
+            <!-- Error Card -->
+            <div class="glass-card rounded-2xl p-8 shadow-xl text-center">
+                <!-- Error Icon -->
+                <div class="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728L5.636 5.636m12.728 12.728L18.364 5.636M5.636 18.364l12.728-12.728"/>
+                    </svg>
+                </div>
+
+                <!-- Error Message -->
+                <h1 class="text-2xl font-bold text-gray-900 mb-4">Acceso Denegado</h1>
+                <p class="text-gray-600 mb-6">
+                    No tienes permisos para realizar esta acción. Esto puede deberse a un problema de seguridad o una sesión expirada.
+                </p>
+
+                <!-- Error Code -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <p class="text-sm text-gray-500">Error 403 - Forbidden</p>
+                    {% if error_message and app_debug %}
+                        <div class="mt-2 text-xs text-red-600 font-mono bg-red-50 p-2 rounded border">
+                            {{ error_message }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="space-y-3">
+                    <button onclick="window.location.reload()" 
+                            class="w-full btn-salmon">
+                        🔄 Intentar de Nuevo
+                    </button>
+                    
+                    <a href="/dashboard" 
+                       class="block w-full bg-white/50 border border-white/30 text-gray-700 px-6 py-3 rounded-xl font-medium hover:bg-white/70 transition-all duration-200">
+                        🏠 Ir al Dashboard
+                    </a>
+                </div>
+
+                <!-- Support Info -->
+                <div class="mt-6 pt-6 border-t border-white/20">
+                    <p class="text-sm text-gray-500">
+                        ¿Necesitas ayuda? 
+                        <a href="mailto:soporte@influenxy.com" class="text-pink-600 hover:text-pink-700 underline">
+                            Contacta soporte
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="mt-6 text-center">
+                <p class="text-xs text-gray-500">
+                    Posibles causas: Token CSRF expirado, sesión caducada, permisos insuficientes
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-redirect after 15 seconds
+        setTimeout(function() {
+            window.location.href = '/dashboard';
+        }, 15000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+{% extends 'layout/base.twig' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="text-center">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">✨ Planes Premium ✨</h1>
+        <p class="text-gray-600 text-lg mb-6">Potencia tu presencia en Instagram y gana dinero con marcas exclusivas</p>
+        
+        {% if subscription %}
+            <div class="glass-card rounded-2xl p-4 max-w-md mx-auto mb-6">
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="w-3 h-3 bg-menta-500 rounded-full animate-pulse"></span>
+                    <span class="font-medium text-gray-800">Plan Activo: {{ subscription.plan | title }}</span>
+                    <span class="text-sm text-gray-600">hasta {{ subscription.current_period_end | date('d/m/Y') }}</span>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Planes de Suscripción -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for plan_id, plan in plans %}
+            <div class="glass-card rounded-2xl p-6 shadow-soft relative transform hover:scale-105 transition-all duration-200 {{ plan.popular ? 'ring-2 ring-rosa-300 shadow-glow-rosa' : '' }}">
+                {% if plan.popular %}
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                        <span class="gradient-rosa text-white px-4 py-1 rounded-full text-sm font-medium shadow-soft">
+                            ⭐ Más Popular
+                        </span>
+                    </div>
+                {% endif %}
+
+                <!-- Icono del Plan -->
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 mx-auto rounded-2xl {{ plan.color }} flex items-center justify-center mb-4 shadow-soft">
+                        {% if plan_id == 'basic' %}
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
+                        {% elseif plan_id == 'pro' %}
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        {% else %}
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"/>
+                            </svg>
+                        {% endif %}
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">{{ plan.name }}</h3>
+                    <div class="flex items-baseline justify-center">
+                        <span class="text-3xl font-bold text-gray-800">${{ plan.price }}</span>
+                        <span class="text-gray-600 ml-1">USD/mes</span>
+                    </div>
+                </div>
+
+                <!-- Características -->
+                <div class="space-y-3 mb-6">
+                    {% for feature in plan.features %}
+                        <div class="flex items-start space-x-2">
+                            <svg class="w-5 h-5 text-menta-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span class="text-sm text-gray-700">{{ feature }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Botón de Suscripción -->
+                {% if subscription and subscription.plan == plan_id %}
+                    <button class="w-full py-3 bg-menta-100 text-menta-700 rounded-xl font-medium border border-menta-300" disabled>
+                        Plan Actual
+                    </button>
+                {% elseif subscription %}
+                    <button onclick="changePlan('{{ plan_id }}')" class="w-full py-3 {{ plan.color }} text-white rounded-xl font-medium shadow-soft hover:shadow-glow transition-all duration-200">
+                        Cambiar Plan
+                    </button>
+                {% else %}
+                    {% if paypal_enabled %}
+                        <form method="POST" action="/subscription/paypal/{{ plan_id }}" class="w-full">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="w-full py-3 {{ plan.color }} text-white rounded-xl font-medium shadow-soft hover:shadow-glow transition-all duration-200">
+                                Comenzar Ahora
+                            </button>
+                        </form>
+                    {% else %}
+                        <button class="w-full py-3 bg-gray-300 text-gray-500 rounded-xl font-medium" disabled>
+                            PayPal no configurado
+                        </button>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Información de PayPal -->
+    {% if paypal_enabled %}
+        <div class="glass-card rounded-2xl p-6 shadow-soft">
+            <div class="flex items-center justify-center space-x-4 mb-4">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-8 h-8 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a9.36 9.36 0 0 1-.077-.437c.292-1.867-.002-3.137-1.012-4.287C19.021.543 17.013 0 14.443 0H6.983c-.524 0-.972.382-1.054.901L2.832 20.237a.641.641 0 0 0 .633.74h4.606L9.183 14.42h2.19c4.298 0 7.664-1.747 8.647-6.797l.077-.437c.146-.93.085-1.676-.076-2.269z"/>
+                    </svg>
+                    <span class="text-lg font-semibold text-gray-800">Pagos Seguros con PayPal</span>
+                </div>
+            </div>
+            <div class="text-center text-gray-600 space-y-2">
+                <p>✅ Protección del comprador PayPal</p>
+                <p>✅ Cancela en cualquier momento</p>
+                <p>✅ Sin cargos ocultos</p>
+                <p class="text-sm text-gray-500">Entorno: {{ paypal_info.environment | title }}</p>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Sección de Beneficios -->
+    <div class="glass-card rounded-2xl p-8 shadow-soft">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">¿Por qué elegir Influenxy Premium?</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl gradient-menta flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-5a1.5 1.5 0 113 0m-3 5a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Engagement Auténtico</h3>
+                <p class="text-sm text-gray-600">Comentarios reales de otras influencers latinas de tu nivel</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl gradient-rosa flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Gana Dinero Real</h3>
+                <p class="text-sm text-gray-600">Campañas exclusivas de marcas reconocidas pagadas vía PayPal</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl gradient-lavanda flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Analytics Pro</h3>
+                <p class="text-sm text-gray-600">Métricas detalladas de crecimiento y engagement en tiempo real</p>
+            </div>
+
+            <div class="text-center">
+                <div class="w-12 h-12 mx-auto rounded-xl gradient-durazno flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 12h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="font-semibold text-gray-800 mb-2">Soporte VIP</h3>
+                <p class="text-sm text-gray-600">Asistencia personalizada para maximizar tus resultados</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestión de Suscripción Actual -->
+    {% if subscription %}
+        <div class="glass-card rounded-2xl p-6 shadow-soft">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Gestión de Suscripción</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Plan Actual:</span>
+                        <span class="font-medium text-gray-800">{{ subscription.plan | title }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Estado:</span>
+                        <span class="font-medium {{ subscription.status == 'active' ? 'text-menta-600' : 'text-coral-600' }}">
+                            {{ subscription.status | title }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Próximo Pago:</span>
+                        <span class="font-medium text-gray-800">{{ subscription.current_period_end | date('d/m/Y') }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Cantidad:</span>
+                        <span class="font-medium text-gray-800">${{ subscription.amount }}</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    {% if subscription.status == 'active' %}
+                        <button onclick="cancelSubscription()" class="w-full py-2 bg-coral-100 text-coral-700 rounded-xl font-medium border border-coral-300 hover:bg-coral-200 transition-colors">
+                            Cancelar Suscripción
+                        </button>
+                    {% endif %}
+                    
+                    {% if subscription.paypal_order_id %}
+                        <button onclick="requestRefund('{{ subscription.paypal_order_id }}')" class="w-full py-2 bg-gray-100 text-gray-700 rounded-xl font-medium border border-gray-300 hover:bg-gray-200 transition-colors">
+                            Solicitar Reembolso
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Suscribirse a un plan
+async function subscribeToPlan(plan) {
+    try {
+        showLoading();
+        
+        const response = await apiCall(`/subscription/paypal/${plan}`, {
+            method: 'POST',
+            body: {
+                csrf_token: App.csrfToken
+            }
+        });
+        
+        if (response.success) {
+            // Redirigir a PayPal
+            window.location.href = response.approval_url;
+        } else {
+            throw new Error(response.message || 'Error al crear la suscripción');
+        }
+        
+    } catch (error) {
+        console.error('Subscription error:', error);
+        showNotification(error.message || 'Error al procesar la suscripción', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Cambiar plan (para usuarios con suscripción activa)
+async function changePlan(plan) {
+    if (!confirm('¿Estás segura de que quieres cambiar tu plan? El cambio será efectivo inmediatamente.')) {
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        // Primero cancelar suscripción actual
+        await cancelSubscription(false);
+        
+        // Luego suscribirse al nuevo plan
+        await subscribeToPlan(plan);
+        
+    } catch (error) {
+        console.error('Plan change error:', error);
+        showNotification(error.message || 'Error al cambiar el plan', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Cancelar suscripción
+async function cancelSubscription(showConfirm = true) {
+    if (showConfirm && !confirm('¿Estás segura de que quieres cancelar tu suscripción? Perderás acceso a las funciones premium.')) {
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall('/subscription/cancel', {
+            method: 'POST',
+            body: {
+                csrf_token: App.csrfToken
+            }
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            if (response.redirect) {
+                setTimeout(() => {
+                    window.location.href = response.redirect;
+                }, 2000);
+            } else {
+                setTimeout(() => window.location.reload(), 2000);
+            }
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        console.error('Cancellation error:', error);
+        showNotification(error.message || 'Error al cancelar la suscripción', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Solicitar reembolso
+async function requestRefund(orderId) {
+    if (!confirm('¿Estás segura de que quieres solicitar un reembolso? Esta acción cancelará tu suscripción.')) {
+        return;
+    }
+    
+    try {
+        showLoading();
+        
+        const response = await apiCall(`/subscription/refund/${orderId}`, {
+            method: 'POST',
+            body: {
+                csrf_token: App.csrfToken
+            }
+        });
+        
+        if (response.success) {
+            showNotification(response.message, 'success');
+            setTimeout(() => window.location.reload(), 2000);
+        } else {
+            throw new Error(response.message);
+        }
+        
+    } catch (error) {
+        console.error('Refund error:', error);
+        showNotification(error.message || 'Error al procesar el reembolso', 'error');
+    } finally {
+        hideLoading();
+    }
+}
+
+// Mostrar información de plan al hacer hover
+document.addEventListener('DOMContentLoaded', function() {
+    const planCards = document.querySelectorAll('.glass-card');
+    
+    planCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(50);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

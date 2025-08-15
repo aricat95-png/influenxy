@@ -1,0 +1,11 @@
+RewriteEngine On
+RewriteBase /
+
+# Serve static files
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule . - [L]
+
+# Route to index.php in this directory
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . index.php [L]

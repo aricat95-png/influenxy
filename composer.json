@@ -1,0 +1,41 @@
+{
+    "name": "influenxy/app",
+    "description": "Influenxy - Instagram Comment Exchange Platform",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "bcosca/fatfree-core": "^3.8",
+        "twig/twig": "^3.0",
+        "guzzlehttp/guzzle": "^7.0",
+        "monolog/monolog": "^2.8",
+        "vlucas/phpdotenv": "^5.0",
+        "paypal/paypal-checkout-sdk": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.0.0"
+        },
+        "allow-plugins": {
+            "*": true
+        }
+    }
+}
